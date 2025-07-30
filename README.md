@@ -3,11 +3,9 @@
 ## Summary:
 The Hackathon project is an opportunity for you to meet and collaborate with folks at the company, as well as a chance for you to show off your skills and potentially even teach something or learn something new on a fun project.
 
-Today's project: As a group, build a game of collaborative Blackjack. Each "seat" at the table plays against the Dealer.  Each seat is represent the collective votes of a team. For each hand of blackjack: Each player on a team votes on whether to "hit" or "stand" to determine the next action. If the players on a team don't agree, the game will decide how to proceed. Teams start with some money, and lose when they run out.
+**Today's project**: As a group, build a game of collaborative Blackjack. Each "seat" at the table plays against the Dealer.  Each seat is represent the collective votes of a team. For each hand of blackjack: Each player on a team votes on whether to "hit" or "stand" to determine the next action. If the players on a team don't agree, the game will decide how to proceed. Teams start with some money, and lose when they run out. Defining "agreement" and the exact role of the game in taking action when teams disagree is up to the group.
 
-Defining "agreement" and the exact role of the game in taking action when teams disagree is up to the group.
-
-Listed below are a set of REST APIs to flesh out that should support the workflow, to get the group started
+Listed below are a set of REST APIs to flesh out that should support the workflow, to get the group started.
 
 ## Basic Rules of Blackjack
 [Video Tutorial](https://www.youtube.com/watch?v=xjqTIzYkGdI)
@@ -64,12 +62,12 @@ Team 2 (Cedric and Dan) starts with 10 and 7 (17)
 ## Stretch goals for if you have time and resources
 TBD by candidate+team - some ideas:
 - A computer player to join a team and vote
-- Modeling more advanced Blackjack gameplay like splitting and doubling down, insurance bets
+- Modeling more advanced Blackjack gameplay like splitting, doubling down, insurance bets
 - An incentive for teammates to misalign incentives (eg. house offers bonus to one player if the team loses loses the other's knowledge)
 - An information display for card counters
 
 ## Team Roles:
-Team Lead/Engineer: You - Point person for architecture, scope and task ownership. You will contribute code primarily to the backend. You'll lead a short Demo and and Q&A at the end of the day.
+Team Lead/Engineer: You - Point person for architecture, scope and task ownership. You will contribute code primarily to the backend. You'll lead a short Demo and and Q&A (~15-20min) at the end of the day.
 
 Tips/Guidance for the Team Lead
 - Prefer ensuring connectivity works by integrating server and client early, even with incomplete/mock data
