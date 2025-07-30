@@ -1,0 +1,104 @@
+{
+  "components": {
+    "schemas": {
+      "SampleRequest": {
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SampleResponse": {
+        "properties": {
+          "entries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Flourish Reebok API",
+    "version": "v1"
+  },
+  "openapi": "3.0.1",
+  "paths": {
+    "/sample/echo": {
+      "post": {
+        "operationId": "echo",
+        "requestBody": {
+          "content": {
+            "*/*": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "return the input in uppercase",
+        "tags": [
+          "Sample API"
+        ]
+      }
+    },
+    "/sample/hello": {
+      "get": {
+        "operationId": "getHello",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "return hello",
+        "tags": [
+          "Sample API"
+        ]
+      }
+    },
+    "/sample/sample_data": {
+      "get": {
+        "operationId": "getSampleData",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "sample_data",
+        "tags": [
+          "Sample API"
+        ]
+      }
+    }
+  }
+}

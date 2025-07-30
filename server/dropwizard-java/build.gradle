@@ -1,0 +1,153 @@
+import io.swagger.parser.OpenAPIParser
+import org.gradle.work.Incremental
+
+buildscript {
+    repositories {
+        mavenCentral()
+        jcenter()
+    }
+    dependencies {
+        classpath "org.yaml:snakeyaml:1.25"
+        //Check for the latest version here: http://plugins.gradle.org/plugin/com.jfrog.artifactory
+        classpath "org.jfrog.buildinfo:build-info-extractor-gradle:5.2.5"
+        classpath 'io.swagger.parser.v3:swagger-parser:2.1.22'
+    }
+}
+
+plugins {
+    // Community plugins
+    id "com.github.johnrengelman.shadow" version '8.1.1'
+    id "io.freefair.lombok" version "5.3.3.3"
+    // Core plugins
+    id "java"
+    id "idea"
+    id "application"
+    id "groovy"
+    id 'io.swagger.core.v3.swagger-gradle-plugin' version '2.2.23'
+}
+
+ext {
+    dropwizardVersion= "4.0.12"
+    dropwizardMetricsVersion= "4.2.30"
+    swaggerCoreVersion= "2.2.23"
+}
+
+project.ext {
+    artifactId = 'hackathon'
+    group = 'com.hackathon'
+    version = '1.0.0'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://oss.sonatype.org/content/repositories/snapshots/' }
+}
+
+dependencies {
+    // Dropwizard
+    implementation "io.dropwizard:dropwizard-core:$dropwizardVersion"
+    implementation ("io.dropwizard:dropwizard-jdbi3:$dropwizardVersion")
+    implementation "io.dropwizard:dropwizard-client:$dropwizardVersion"
+    implementation "io.dropwizard:dropwizard-forms:$dropwizardVersion"
+    implementation "io.dropwizard:dropwizard-json-logging:$dropwizardVersion"
+    implementation "io.dropwizard:dropwizard-assets:$dropwizardVersion"
+    // Dropwizard Metrics
+    implementation "io.dropwizard.metrics:metrics-core:$dropwizardMetricsVersion"
+    implementation "io.dropwizard.metrics:metrics-jdbi3:$dropwizardMetricsVersion"
+    implementation "io.dropwizard.metrics:metrics-jersey2:$dropwizardMetricsVersion"
+    implementation "io.dropwizard.metrics:metrics-httpclient:$dropwizardMetricsVersion"
+
+    // Auth
+    implementation "io.dropwizard:dropwizard-auth:$dropwizardVersion"
+    // Injection
+    implementation platform('ru.vyarus.guicey:guicey-bom:7.1.4')
+    implementation 'ru.vyarus:dropwizard-guicey'
+    implementation 'ru.vyarus.guicey:guicey-jdbi3'
+
+    implementation 'org.webjars:swagger-ui:5.17.14'
+
+    implementation "io.swagger.core.v3:swagger-core-jakarta:$swaggerCoreVersion"
+    implementation "io.swagger.core.v3:swagger-annotations-jakarta:$swaggerCoreVersion"
+    implementation "io.swagger.core.v3:swagger-jaxrs2-jakarta:$swaggerCoreVersion"
+
+    // Apache
+    implementation "org.apache.commons:commons-collections4:4.4"
+
+    implementation "org.reflections:reflections:0.9.12"
+    implementation "org.postgresql:postgresql:42.2.11"
+    implementation "org.json:json:20201115"
+    implementation "org.modelmapper:modelmapper:2.3.9"
+
+    implementation "javax.xml.bind:jaxb-api:2.3.1"
+
+    // when updating this make sure to update the reference in `Application.kt`
+    // check for swagger changes after updating
+    implementation 'org.webjars:swagger-ui:5.17.14'
+
+}
+
+configurations.implementation {
+    // explicitly exclude transitive dependency swagger-annotations so we don't accidentally use them in our code
+    // io.swagger:swagger-annotations uses OpenAPI 2.0
+    // We use io.swagger.core.v3:swagger-annotations (OpenAPI 3.0) instead
+    exclude group: 'io.swagger', module: 'swagger-annotations'
+}
+
+tasks.resolve {
+    logging.captureStandardOutput LogLevel.INFO
+
+    contextId = "resolve"
+    outputFileName = "swagger"
+    outputFormat = "JSON"
+    prettyPrint = "TRUE"
+    sortOutput = "TRUE"
+    classpath = sourceSets.main.runtimeClasspath
+    resourcePackages = [
+            "com.hackathon",
+            ]
+    outputDir = file("${project.rootDir}/src/main/resources/swagger")
+    openApiFile = file("${project.rootDir}/src/main/resources/swagger/openapi-configuration.yaml")
+}
+
+tasks.register('copyGeneratedSwaggerJson', Copy) {
+    dependsOn tasks.resolve
+
+    description 'Copying ${tasks.resolve.outputDir}/swagger.json to $buildDir/resources/main/swagger'
+    from tasks.resolve.outputDir
+    into "$buildDir/resources/main/swagger"
+}
+
+tasks.register('generateAndCopySwagger') {
+    dependsOn tasks.copyGeneratedSwaggerJson
+}
+
+def getConfigPath() {
+    if (project.hasProperty("configPath"))
+        return project.property("configPath")
+    "config/config-local.yml"
+}
+
+mainClassName = "com.hackathon.Main"
+
+run {
+    mainClassName = mainClassName
+    args 'server', configPath
+}
+
+test {
+    dependsOn(tasks.generateAndCopySwagger)
+}
+
+shadowJar {
+    dependsOn(tasks.copyGeneratedSwaggerJson)
+}
+
+jar {
+    dependsOn(tasks.copyGeneratedSwaggerJson)
+}
