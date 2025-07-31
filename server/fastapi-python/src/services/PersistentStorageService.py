@@ -32,7 +32,8 @@ class RedisPersistentStorageService(PersistentStorageService):
         await self.redis.set(key, game.model_dump_json())
 
     async def get_game(self, game_id: str) -> Optional[models.Game]:
-        game_json = await self.redis.get(game_id)
+        key = f"game:{game_id}"
+        game_json = await self.redis.get(key)
         if game_json:
             return models.Game.model_validate_json(game_json)
         return None
