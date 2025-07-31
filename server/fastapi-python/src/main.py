@@ -29,7 +29,7 @@ async def lifespan(a: FastAPI):
     await a.state.storage.save_game(models.DUMMY_GAME)
     yield
 
-    a.state.storage.redis.close()
+    await a.state.storage.redis.close()
     await a.state.storage.redis.connection_pool.disconnect()
 
 
@@ -83,4 +83,4 @@ async def vote(gameId: str, teamid: str, playerId: str, requestBody: VoteBody):
 async def joinTeam(gameId, teamId, playerId):
     # See if team exists, if it does, allow the user to join
     #  if not, create team and add player to team
-    return app.state.orchestrator.handleTeamRequest(gameId, teamId, playerId)
+    return await app.state.orchestrator.handleTeamRequest(gameId, teamId, playerId)
