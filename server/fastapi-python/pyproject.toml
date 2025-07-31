@@ -16,3 +16,7 @@ pendulum = "*"
 python = ">=3.11,<4"
 redis = "*"
 uvicorn = {extras = ["standard"], version = "^0.23.2"}
+
+[tool.poetry.group.dev.dependencies]
+httpx = "^0.28.1"
+pytest = "^8.4.1"
