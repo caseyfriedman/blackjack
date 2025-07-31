@@ -33,7 +33,7 @@ async def getGamestate(gameId: str):
 @app.post("/game/", response_model=models.Game)
 async def createGame():
     new_game = models.Game()
-    new_game.init_game()
+    new_game.init_game()  # TODO replace w GameService
     await storage.save_game(new_game)
     return new_game
 

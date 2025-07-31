@@ -53,7 +53,7 @@ class Team(BaseModel):
 
 class Round(BaseModel):
     id: str
-    team_turn: int
+    team_turn_idx: int
     team_hands: dict[str, Hand] = {}
     dealer_hand: Hand = None
 
@@ -65,10 +65,6 @@ class Game(BaseModel):
     rounds: list[Round] = []
     status: GameStatus = GameStatus.CREATED
 
-    def init_game(self, num_decks=1):
-        for _ in range(num_decks):
-            self.deck.extend([Card(suite=suite, value=value) for suite in CardSuite for value in CardValue])
-        random.shuffle(self.deck)
 
 
 # For FE integration only
