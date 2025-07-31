@@ -68,7 +68,7 @@ class RedisPersistentStorageService(PersistentStorageService):
 
     async def save_vote(self, game_id, round_id, team_id, player_id, vote: models.Vote):
         key = f"vote:{game_id}:{round_id}:{team_id}:{player_id}"
-        await self.redis.set(key, vote.model_dump_json())
+        await self.redis.set(key, vote)
 
     async def clear_votes(self, game_id, round_id):
         key = f"vote:{game_id}:{round_id}:*"
