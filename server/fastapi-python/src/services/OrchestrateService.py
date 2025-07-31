@@ -97,6 +97,13 @@ class OrchestrateService:
     async def setGameState(self, game: Game):
         await self.storageService.save_game(game)
 
+    async def restartGame(self, gameId):
+
+        return self.createAndStartANewRound(gameId)
+
+
+
+
     async def advanceToNewTeam(self, gameId):
         # Update the game state to have  the current turn be \
         # get Game State
@@ -108,6 +115,7 @@ class OrchestrateService:
             gameState.status = GameStatus.COMPLETED
         else:
             currentRound.team_turn_idx += 1
+
 
         await self.storageService.save_game(gameState)
 
@@ -133,11 +141,11 @@ class OrchestrateService:
         return None
 
     async def handleVote(self, vote: Vote, game_id, team_id, player_id):
-        print(game_id)
         gameState = await self.getGameState(game_id)
         round = self.getCurrentRound(gameState)
         self.voteService.castVote(game_id, round.id, player_id, team_id, vote)
         team = await self.getTeamById(game_id, team_id)
-        vote = self.calculateTotalVote(game_id, round.id, team)
+        vote = await self.calculateTotalVote(game_id, round.id, team)
+        print(f"Vote is {vote}")
         if vote:
             self.handleVoteAndNext(vote, game_id, round.id, team_id, gameState)
