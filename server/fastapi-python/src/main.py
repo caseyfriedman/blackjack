@@ -1,10 +1,7 @@
 from redis import asyncio as aioredis
 from fastapi import FastAPI
 from pydantic import BaseModel
-
-
-class MyModel(BaseModel):
-    field: str
+import src.models as models
 
 
 app = FastAPI(title="Python FastAPI Hackathon")
@@ -16,20 +13,17 @@ async def health_check():
     return {"Healthy": True, "NumChecks": health_check_count}
 
 
-@app.get("/game/{gameId}")
-async def getGamestate(gameid:str):
-    return {"State" : "Dealing"}
+@app.get("/game/{gameId}/", response_model=models.Game)
+async def getGamestate(gameId: str):
+    return models.DUMMY_GAME
 
-@app.post("/game/", response_model=MyModel)
-async def createGame(bar: MyModel):
-    # Example
+@app.post("/game/", response_model=models.Game)
+async def createGame():
+    new_game = models.Game()
+    new_game.init_game()
+    return new_game
 
-    #new Game Object
-    # new GameState Object
-    # return GameState with
-    return "123"
-
-@app.post("/game/{gameId}/deal", response_model=MyModel)
+@app.post("/game/{gameId}/deal/", response_model=models.Game)
 async def dealGame(gameId:str):
     # Functino to "deal out cards"\
     # Go get the decks, shuffle the cards, assign cards to each hand
@@ -40,8 +34,8 @@ async def dealGame(gameId:str):
 
 
 
-@app.post("/game/{gameid}/team/{teamId}/player/{playerId}/vote", response_model=MyModel)
-async def vote(gameid:str, teamid:str, playerId:str):
+@app.post("/game/{gameId}/team/{teamId}/player/{playerId}/vote/", response_model=models.Game)
+async def vote(gameId:str, teamid:str, playerId:str):
     # Functino to "deal out cards"\
     # Go get the decks, shuffle the cards, assign cards to each hand
     # Update gamestate to include all of the "hands"
@@ -49,7 +43,7 @@ async def vote(gameid:str, teamid:str, playerId:str):
     #  
     return {"GameState" : "Voting, Round 1"}
 
-@app.post("/game/{gameId}/team/{teamId}/join", response_model=MyModel)
+@app.post("/game/{gameId}/team/{teamId}/join/", response_model=models.Game)
 async def joinTeam(gameId, teamId):
     # See if team exists, if it does, allow the user to join
     #  if not, create team and add player to team

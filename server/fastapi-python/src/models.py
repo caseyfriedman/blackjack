@@ -1,6 +1,7 @@
 from pydantic import BaseModel
 from enum import Enum
 import random
+import uuid
 
 class GameStatus(str, Enum):
     CREATED = "CREATED"
@@ -48,8 +49,7 @@ class Hand(BaseModel):
 
 class Team(BaseModel):
     id: str
-    player_ids: list[str] = []
-    hand_id: str
+    players: list[Player] = []
     current_votes: dict[str, Vote] = {}
 
 class Round(BaseModel):
@@ -58,8 +58,8 @@ class Round(BaseModel):
     team_hands: dict[str, Hand] = {}
 
 class Game(BaseModel):
-    id: str
-    team_ids: list[str] = []
+    id: str = str(uuid.uuid4())
+    teams: list[Team] = []
     deck: list[Card] = []
     rounds: list[Round] = []
     status: GameStatus = GameStatus.CREATED
@@ -68,3 +68,39 @@ class Game(BaseModel):
         for _ in range(num_decks):
             self.deck.extend([Card(suite=suite, value=value) for suite in CardSuite for value in CardValue])
         random.shuffle(self.deck)
+
+
+# For FE integration only
+DUMMY_GAME = Game(
+    id="dummy-game",
+    teams=[
+        Team(
+            id="team1",
+            players=[
+                Player(id="player1", name="Alice", team_id="team1"),
+                Player(id="player2", name="Bob", team_id="team1")
+            ],
+            current_votes={"player1": Vote.HIT},
+        ),
+        Team(
+            id="team2",
+            players=[
+                Player(id="player3", name="Charlie", team_id="team2"),
+                Player(id="player4", name="David", team_id="team2")
+            ],
+            current_votes={},
+        )
+    ],
+    deck=[Card(suite=CardSuite.HEARTS, value=CardValue.ACE)],
+    rounds=[
+        Round(
+            id="round1",
+            team_turn="team1",
+            team_hands={
+                "team1": Hand(id="hand1", cards=[Card(suite=CardSuite.HEARTS, value=CardValue.TWO)]),
+                "team2": Hand(id="hand2", cards=[Card(suite=CardSuite.DIAMONDS, value=CardValue.THREE)])
+            }
+        )
+    ],
+    status=GameStatus.IN_PROGRESS
+)
