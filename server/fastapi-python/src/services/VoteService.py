@@ -1,7 +1,7 @@
+from typing import Optional
 from src.services.PersistentStorageService import PersistentStorageService
 
-from src.models import Vote
-
+from src.models import Vote 
 
 class VoteService:
 
@@ -14,6 +14,9 @@ class VoteService:
     def castVote(self, vote: Vote, gameId: str, playerId: str):
         self.persistentStorage.save(vote)
         
+    def calculateVote(self, round_id, team_id) -> Optional[Vote]:
+        #if everyone has voted, return Vote, otherwise return None
+        return
 
     def handleVote(self):
         pass
