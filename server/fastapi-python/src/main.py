@@ -77,10 +77,8 @@ async def vote(gameId: str, teamid: str, playerId: str, requestBody: VoteBody):
     return app.state.orchestrator.handleVote(requestBody.vote, gameId, teamid, playerId)
 
 
-@app.post(
-    "/game/{gameId}/team/{teamId}/player/{playerId}/join/", response_model=models.Game
-)
+@app.post("/game/{gameId}/team/{teamId}/player/{playerId}/join/")
 async def joinTeam(gameId, teamId, playerId):
     # See if team exists, if it does, allow the user to join
     #  if not, create team and add player to team
-    return await app.state.orchestrator.handleTeamRequest(gameId, teamId, playerId)
+    await app.state.orchestrator.handleTeamRequest(gameId, teamId, playerId)
