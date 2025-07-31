@@ -57,9 +57,11 @@ class OrchestrateService:
     def handleVoteAndNext(self, vote: Vote, game_id, round_id, team_id):
         if vote == Vote.HIT:
             self.gameService.dealAdditionalCard(game_id, round_id, team_id)
-            self.voteService.clearVotes()
         elif vote == Vote.STAND:
             self.advanceToNewTeam(game_id)
+            
+        self.voteService.removeVotes(game_id, round_id)
+
 
     async def commenceGame(self, game: Game) -> Game:
         game.status = GameStatus.IN_PROGRESS

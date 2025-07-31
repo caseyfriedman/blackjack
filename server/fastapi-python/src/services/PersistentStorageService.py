@@ -29,6 +29,7 @@ class PersistentStorageService(ABC):
     def save_vote(self, game_id, round_id, team_id, player_id, vote):
         pass
     
+    @abstractmethod
     def clear_votes(self, game_id, round_id):
         pass
 
