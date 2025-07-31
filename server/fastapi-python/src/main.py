@@ -1,26 +1,33 @@
 from redis import asyncio as aioredis
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import src.models as models
+from src.services.PersistentStorageService import RedisPersistentStorageService
 
 
 app = FastAPI(title="Python FastAPI Hackathon")
-redis = aioredis.from_url("redis://localhost:6379", decode_responses=True)
+storage = RedisPersistentStorageService()
 
 @app.get("/health/")
 async def health_check():
-    health_check_count = await redis.incr("health_checks")
+    # health_check_count = await redis.incr("health_checks")
+    health_check_count = 1
     return {"Healthy": True, "NumChecks": health_check_count}
 
 
 @app.get("/game/{gameId}/", response_model=models.Game)
 async def getGamestate(gameId: str):
-    return models.DUMMY_GAME
+    game = await storage.get_game(gameId)
+    if not game:
+        raise HTTPException(status_code=404, detail="Game not found")
+    return game
+
 
 @app.post("/game/", response_model=models.Game)
 async def createGame():
     new_game = models.Game()
     new_game.init_game()
+    await storage.save_game(new_game)
     return new_game
 
 @app.post("/game/{gameId}/deal/", response_model=models.Game)
@@ -51,5 +58,6 @@ async def joinTeam(gameId, teamId):
 
 @app.on_event("startup")
 async def populate_cache():
-    await redis.flushall()
+    # await redis.flushall()
     # await redis.set(get_key("predictions", "NINJA"), "TURTLES")
+    await storage.save_game(models.DUMMY_GAME)

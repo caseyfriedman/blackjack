@@ -74,7 +74,7 @@ class Game(BaseModel):
 
 # For FE integration only
 DUMMY_GAME = Game(
-    id="dummy-game",
+    id="dummygame",
     teams=[
         Team(
             id="team1",
