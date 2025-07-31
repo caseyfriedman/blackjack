@@ -29,7 +29,7 @@ async def lifespan(a: FastAPI):
     await a.state.storage.save_game(models.DUMMY_GAME)
     yield
 
-    a.state.storage.redis.close()
+    await a.state.storage.redis.aclose()
     await a.state.storage.redis.connection_pool.disconnect()
 
 

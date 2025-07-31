@@ -19,10 +19,10 @@ class OrchestrateService:
         self.storageService = storageService
         self.teamService = teamService
 
-    def calculateTotalVote(self, game_id, round_id, team:Team) -> Optional[Vote]:
+    def calculateTotalVote(self, game_id, round_id, team: Team) -> Optional[Vote]:
         votes = self.voteService.getVotes(game_id, round_id, team.id)
         votemap = {}
-        if (len(votes) < team.players):
+        if len(votes) < team.players:
             return None
         else:
             for vote in votes:
@@ -35,21 +35,19 @@ class OrchestrateService:
                     return Vote.STAND
                 else:
                     return Vote.HIT
-                
 
-  
     async def createAndStartANewRound(self, game_id: Game):
-        game = self.getGameState(game_id)
+        game = await self.getGameState(game_id)
         self.createNewRound(game)
+        await self.setGameState(game)
         game = await self.commenceGame(game)
         return game
 
     async def createNewGame(self) -> Game:
         new_game = Game()
         await self.storageService.save_game(new_game)
-        await self.gameService.initializeDeck(new_game.id)  # TODO replace w GameService
-        await self.storageService.save_game(new_game)
-        return new_game
+        await self.gameService.initializeDeck(new_game.id)
+        return await self.storageService.get_game(new_game.id)
 
     def checkVotes(self, game_id, round_id, team_id):
         return self.voteService.calculateVote()
@@ -84,8 +82,11 @@ class OrchestrateService:
         new_round_id = OrchestrateService.createNewRound(game_id)  ####FIX
         self.gameService.onNewRound(game_id, round_id=new_round_id)
 
-    async def getGameState(self, game_id: str) -> Game:
+    async def getGameState(self, game_id: str) -> Optional[Game]:
         return await self.storageService.get_game(game_id)
+
+    async def setGameState(self, game: Game):
+        await self.storageService.save_game(game)
 
     async def advanceToNewTeam(self, gameId):
         # Update the game state to have  the current turn be \
@@ -104,14 +105,12 @@ class OrchestrateService:
 
     def getCurrentRound(self, game: Game) -> Round:
         return game.rounds[-1]
-            
 
     def playDealer(self, game: Game):
         pass
 
     def handleTeamRequest(self, game_id, team_id, player_id):
         self.teamService.handleTeamRequest(game_id, team_id, player_id)
-
 
     def getTeamById(self, game_id, team_id) -> Optional[Team]:
         gameState = self.getGameState(game_id)
@@ -120,8 +119,7 @@ class OrchestrateService:
                 return team
         return None
 
-
-    def handleVote(self, game_id, team_id, player_id, vote:Vote):
+    def handleVote(self, game_id, team_id, player_id, vote: Vote):
         gameState = self.getGameState(game_id)
         round = self.getCurrentRound(gameState)
         self.voteService.castVote(game_id, round.id, team_id, player_id, vote)
@@ -129,5 +127,3 @@ class OrchestrateService:
         vote = self.calculateTotalVote(game_id, round.id, team_id, team)
         if vote:
             self.handleVoteAndNext(vote)
-
-
