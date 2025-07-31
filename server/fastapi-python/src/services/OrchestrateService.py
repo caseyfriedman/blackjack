@@ -57,12 +57,12 @@ class OrchestrateService:
             self.gameService.dealAdditionalCard(game_id, round_id, team_id)
         elif vote == Vote.STAND:
             self.advanceToNewTeam(game_id)
-            
-        self.voteService.removeVotes(game_id, round_id)
 
+        self.voteService.removeVotes(game_id, round_id)
 
     async def commenceGame(self, game: Game) -> Game:
         game.status = GameStatus.IN_PROGRESS
+        await self.storageService.save_game(game)
         return await self.gameService.onNewRound(
             game.id, game.rounds[-1].id
         )  # This function saves teh game state. We might want to be more mindful of where we are saving the game state

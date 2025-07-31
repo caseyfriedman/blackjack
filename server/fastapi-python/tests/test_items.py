@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 from src.main import app
+from src.models import GameStatus
 
 
 def test_basic():
@@ -14,7 +15,4 @@ def test_basic():
         response_deal_game = client.post(f"/game/{game_id}/deal/")
         assert response_deal_game.status_code == 200
         game_data = response_deal_game.json()
-        from pprint import pp
-
-        pp(game_data)
-        assert False
+        assert game_data["status"] == GameStatus.IN_PROGRESS
