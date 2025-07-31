@@ -43,7 +43,7 @@ class GameService:
         self.storage.save_game(game)
         return game
 
-    def dealAdditionalCard(self, gameId: str, roundId: str, teamId: str):
+    def dealAdditionalCard(self, gameId: str, roundId: str, teamId: str) -> models.Game:
         game = self.storage.get_game(gameId)
         if not game:
             raise Exception(f"Game with ID {gameId} does not exist.")
@@ -55,4 +55,5 @@ class GameService:
             raise Exception(f"Team with ID {teamId} does not have a hand in round {roundId}.")
         hand.cards.append(game.deck.pop())
         self.storage.save_game(game)
+        return game
 
