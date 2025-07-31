@@ -38,7 +38,7 @@ class OrchestrateService:
                 
 
   
-    def createAndStartANewRound(self, game_id: Game):
+    async def createAndStartANewRound(self, game_id: Game):
         game = self.getGameState(game_id)
         self.createNewRound(game)
         game = await self.commenceGame(game)
