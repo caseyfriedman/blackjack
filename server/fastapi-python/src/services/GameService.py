@@ -8,6 +8,32 @@ class GameService:
     def __init__(self, storage_service: PersistentStorageService):
         self.storage = storage_service
 
+
+    def cardValueToNumber(v: models.CardValue):
+        if v == models.CardValue.KING or v == models.CardValue.QUEEN or v == models.CardValue.JACK:
+            return 10
+        else:
+            return int(v) 
+
+    def getHandValue(hand: models.Hand):
+        total = 0
+        aces = []
+        for card in hand.cards:
+            if card.value == models.CardValue.ACE:
+                aces.append(1)
+            else:
+                total += GameService.cardValueToNumber(card.value)
+
+
+        for ace in aces:
+            if 11 + total > 21:
+                total += 1
+            else:
+                total += 11
+
+
+        
+
     async def initializeDeck(
         self, game_id: str, number_of_decks: int = 1
     ) -> models.Game:
@@ -48,7 +74,25 @@ class GameService:
         await self.storage.save_game(game)
         return game
 
-    def dealAdditionalCard(self, gameId: str, roundId: str, teamId: str) -> models.Game:
+
+    def dealDealer(self, game: models.Game, hand):
+        if not game:
+            raise Exception(f"Game with ID {gameId} does not exist.")
+        round = next((r for r in game.rounds if r.id == roundId), None)
+        if not round:
+            raise Exception(f"Round with ID {roundId} does not exist in game {gameId}.")
+        if not hand:
+            hand = round.team_hands.get(teamId)
+            if not hand:
+                raise Exception(
+                    f"Team with ID {teamId} does not have a hand in round {roundId}."
+                )
+            
+        hand.cards.append(game.deck.pop())
+        self.storage.save_game(game)
+        return game
+
+    def dealAdditionalCard(self, gameId: str, roundId: str, teamId: str, hand=None) -> models.Game:
         game = self.storage.get_game(gameId)
         if not game:
             raise Exception(f"Game with ID {gameId} does not exist.")

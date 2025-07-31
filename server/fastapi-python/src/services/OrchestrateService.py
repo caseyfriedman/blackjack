@@ -52,9 +52,16 @@ class OrchestrateService:
     def checkVotes(self, game_id, round_id, team_id):
         return self.voteService.calculateVote()
 
-    def handleVoteAndNext(self, vote: Vote, game_id, round_id, team_id):
+    
+
+    def handleVoteAndNext(self, vote: Vote, game_id, round_id, team_id, game: Game):
         if vote == Vote.HIT:
             self.gameService.dealAdditionalCard(game_id, round_id, team_id)
+            team_turn_index = self.getCurrentRound(game).team_turn_idx
+            hand = self.getCurrentRound(game).team_hands[team_turn_index]
+            if self.gameService.getHandValue(hand) > 21:
+                self.advanceToNewTeam(game_id)
+                
         elif vote == Vote.STAND:
             self.advanceToNewTeam(game_id)
 
@@ -109,7 +116,15 @@ class OrchestrateService:
         return game.rounds[-1]
 
     def playDealer(self, game: Game):
-        pass
+        currentRound = self.getCurrentRound(game)
+        dealerHand = currentRound.dealer_hand
+        handValue = self.gameService.getHandValue(dealerHand)
+        if handValue >= 17:
+            return
+        else:
+            self.gameService.dealAdditionalCard(game.id, currentRound.id, -1)
+            #Stand
+
 
     async def handleTeamRequest(self, game_id, team_id, player_id):
         await self.teamService.handleTeamRequest(game_id, team_id, player_id)
@@ -128,4 +143,4 @@ class OrchestrateService:
         team = self.getTeamById(game_id, team_id)
         vote = self.calculateTotalVote(game_id, round.id, team_id, team)
         if vote:
-            self.handleVoteAndNext(vote)
+            self.handleVoteAndNext(vote, game_id, round.id, team_id)
