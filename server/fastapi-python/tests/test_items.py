@@ -1,12 +1,16 @@
 from fastapi.testclient import TestClient
 from src.main import app
 
-client = TestClient(app)
 
+def test_basic():
+    with TestClient(app) as client:
+        response_create_game = client.post("/game/")
+        assert response_create_game.status_code == 200
+        game_data = response_create_game.json()
+        game_id = game_data.get("id")
+        assert game_id
 
-def test_post_from_word_uppercase():
-    response = client.post("/game/")
-    assert response.status_code == 200
-    game_data = response.json()
-    assert game_data["id"]
-    assert game_data["deck"]
+        response_deal_game = client.post(f"/game/{game_id}/deal/")
+        assert response_deal_game.status_code == 200
+        game_data = response_deal_game.json()
+        assert game_data["deck"]

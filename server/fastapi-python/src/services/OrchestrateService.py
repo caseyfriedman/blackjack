@@ -18,10 +18,10 @@ class OrchestrateService:
         self.storageService = storageService
         self.teamService = teamService
 
-    def createAndStartANewRound(self, game_id: Game):
-        game = self.getGameState()
+    async def createAndStartANewRound(self, game_id: str) -> Game:
+        game = await self.getGameState(game_id)
         self.createNewRound(game)
-        self.commenceGame(game)
+        game = await self.commenceGame(game)
         return game
 
     async def createNewGame(self) -> Game:
@@ -40,14 +40,13 @@ class OrchestrateService:
         elif vote == Vote.STAND:
             self.advanceToNewTeam(game_id)
 
-    def commenceGame(self, game_id: str) -> Game:
-        gameState = self.getGameState(game_id)
-        gameState.status = GameStatus.IN_PROGRESS
-        self.gameService.onNewRound(
-            gameState.id
+    async def commenceGame(self, game: Game) -> Game:
+        game.status = GameStatus.IN_PROGRESS
+        return await self.gameService.onNewRound(
+            game.id, game.rounds[-1].id
         )  # This function saves teh game state. We might want to be more mindful of where we are saving the game state
 
-    def createNewRound(self, gameid, game: Game) -> str:
+    def createNewRound(self, game: Game) -> str:
         round_id = f"round{len(game.rounds) + 1}"
 
         newRound = Round(
@@ -64,13 +63,13 @@ class OrchestrateService:
         new_round_id = OrchestrateService.createNewRound(game_id)  ####FIX
         self.gameService.onNewRound(game_id, round_id=new_round_id)
 
-    def getGameState(self, game_id: str) -> Game:
-        return self.storageService.get_game(game_id)
+    async def getGameState(self, game_id: str) -> Game:
+        return await self.storageService.get_game(game_id)
 
     async def advanceToNewTeam(self, gameId):
         # Update the game state to have  the current turn be \
         # get Game State
-        gameState = self.getGameState(gameId)
+        gameState = await self.getGameState(gameId)
         currentRound = gameState.rounds[-1]  # the current round is the last round
 
         if currentRound.team_turn_idx == len(

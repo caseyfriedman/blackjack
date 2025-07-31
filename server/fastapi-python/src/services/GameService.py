@@ -28,8 +28,8 @@ class GameService:
         await self.storage.save_game(game)
         return game
 
-    def onNewRound(self, gameId: str, roundId: str) -> models.Game:
-        game = self.storage.get_game(gameId)
+    async def onNewRound(self, gameId: str, roundId: str) -> models.Game:
+        game = await self.storage.get_game(gameId)
         if not game:
             raise Exception(f"Game with ID {gameId} does not exist.")
         round = next((r for r in game.rounds if r.id == roundId), None)
@@ -45,7 +45,7 @@ class GameService:
         dealer_hand.cards = [game.deck.pop() for _ in range(2)]
         round.dealer_hand = dealer_hand
 
-        self.storage.save_game(game)
+        await self.storage.save_game(game)
         return game
 
     def dealAdditionalCard(self, gameId: str, roundId: str, teamId: str) -> models.Game:
