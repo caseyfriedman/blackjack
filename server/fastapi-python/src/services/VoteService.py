@@ -10,10 +10,10 @@ class VoteService:
         self.persistentStorage = persistentStorage
         pass
 
-    def castVote(self, game_id, round_id: str, player_id: str, vote: Vote):
-        self.persistentStorage.save_vote(game_id, round_id, player_id, vote)
+    def castVote(self, game_id, round_id: str, team_id, player_id: str, vote: Vote):
+        self.persistentStorage.save_vote(game_id, round_id, team_id, player_id, vote)
 
-    def getVotes(self, game_id, round_id, team_id ) -> list[Vote]:
+    def getVotes(self, game_id, round_id, team_id) -> list[Vote]:
         return self.persistentStorage.get_vote(game_id, round_id, team_id)
 
     def removeVotes(self, game_id, round_id):

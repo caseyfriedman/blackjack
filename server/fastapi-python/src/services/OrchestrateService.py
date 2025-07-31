@@ -19,8 +19,8 @@ class OrchestrateService:
         self.storageService = storageService
         self.teamService = teamService
 
-    def calculateTotalVote(self, game_id, round_id, team: Team) -> Optional[Vote]:
-        votes = self.voteService.getVotes(game_id, round_id, team.id)
+    async def calculateTotalVote(self, game_id, round_id, team: Team) -> Optional[Vote]:
+        votes = await self.voteService.getVotes(game_id, round_id, team.id)
         votemap = {}
         if len(votes) < team.players:
             return None
@@ -124,18 +124,19 @@ class OrchestrateService:
             #Stand
 
 
-    def getTeamById(self, game_id, team_id) -> Optional[Team]:
-        gameState = self.getGameState(game_id)
-        for team in gameState.teams():
+    async def getTeamById(self, game_id, team_id) -> Optional[Team]:
+        gameState = await self.getGameState(game_id)
+        for team in gameState.teams:
             if team.id == team_id:
                 return team
         return None
 
-    def handleVote(self, game_id, team_id, player_id, vote: Vote):
-        gameState = self.getGameState(game_id)
+    async def handleVote(self, vote: Vote, game_id, team_id, player_id):
+        print(game_id)
+        gameState = await self.getGameState(game_id)
         round = self.getCurrentRound(gameState)
-        self.voteService.castVote(game_id, round.id, team_id, player_id, vote)
-        team = self.getTeamById(game_id, team_id)
-        vote = self.calculateTotalVote(game_id, round.id, team_id, team)
+        self.voteService.castVote(game_id, round.id, player_id, team_id, vote)
+        team = await self.getTeamById(game_id, team_id)
+        vote = self.calculateTotalVote(game_id, round.id, team)
         if vote:
-            self.handleVoteAndNext(vote, game_id, round.id, team_id)
+            self.handleVoteAndNext(vote, game_id, round.id, team_id, gameState)

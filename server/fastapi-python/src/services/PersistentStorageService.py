@@ -22,7 +22,7 @@ class PersistentStorageService(ABC):
         pass
 
     @abstractmethod
-    def get_vote(self, game_id, round_id, team_id, player_id: str) -> Optional:
+    def get_votes(self, game_id, round_id, team_id) -> Optional:
         pass
 
     @abstractmethod
@@ -60,7 +60,7 @@ class RedisPersistentStorageService(PersistentStorageService):
             return models.Team.model_validate_json(team_json)
         return None
     
-    async def get_vote(self, game_id, round_id, team_id, player_id):
+    async def get_vote(self, game_id, round_id, team_id):
         vote_json = await self.redis.get(f"vote:{game_id}:{round_id}:{team_id}:{player_id}")
         if vote_json:
             return models.Team.model_validate_json(vote_json)
