@@ -96,9 +96,7 @@ class OrchestrateService:
         gameState = await self.getGameState(gameId)
         currentRound = gameState.rounds[-1]  # the current round is the last round
 
-        if currentRound.team_turn_idx == len(
-            gameState.teams
-        ):  
+        if currentRound.team_turn_idx == len(gameState.teams):
             self.playDealer(gameState)
         else:
             currentRound.team_turn_idx += 1
@@ -110,9 +108,6 @@ class OrchestrateService:
 
     def playDealer(self, game: Game):
         pass
-
-    async def handleTeamRequest(self, game_id, team_id, player_id):
-        await self.teamService.handleTeamRequest(game_id, team_id, player_id)
 
     def getTeamById(self, game_id, team_id) -> Optional[Team]:
         gameState = self.getGameState(game_id)
