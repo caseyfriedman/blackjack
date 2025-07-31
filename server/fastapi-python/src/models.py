@@ -56,6 +56,8 @@ class Round(BaseModel):
     id: str
     team_turn: str
     team_hands: dict[str, Hand] = {}
+    dealer_hand: Hand = None
+
 
 class Game(BaseModel):
     id: str = str(uuid.uuid4())
@@ -99,7 +101,8 @@ DUMMY_GAME = Game(
             team_hands={
                 "team1": Hand(id="hand1", cards=[Card(suite=CardSuite.HEARTS, value=CardValue.TWO)]),
                 "team2": Hand(id="hand2", cards=[Card(suite=CardSuite.DIAMONDS, value=CardValue.THREE)])
-            }
+            },
+            dealer_hand=Hand(id="dealer_hand", cards=[Card(suite=CardSuite.SPADES, value=CardValue.FOUR)]),
         )
     ],
     status=GameStatus.IN_PROGRESS
