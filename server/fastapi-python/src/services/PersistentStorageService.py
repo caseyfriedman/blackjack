@@ -5,30 +5,30 @@ from typing import Optional
 
 
 class PersistentStorageService(ABC):
-
     @abstractmethod
-    def save_game(self, game: models.Game):
+    async def save_game(self, game: models.Game):
         pass
 
     @abstractmethod
-    def get_game(self, game_id: str) -> Optional[models.Game]:
+    async def get_game(self, game_id: str) -> Optional[models.Game]:
         pass
 
     @abstractmethod
-    def save_team(self, team: models.Team):
+    async def save_team(self, team: models.Team):
         pass
 
     @abstractmethod
-    def get_team(self, team_id: str) -> Optional[models.Team]:
+    async def get_team(self, team_id: str) -> Optional[models.Team]:
         pass
 
     @abstractmethod
-    def get_vote(self, player_id: str) -> Optional:
+    async def get_vote(self, player_id: str) -> Optional:
         pass
 
     @abstractmethod
-    def save_vote(self, player_id, round_id, vote):
+    async def save_vote(self, player_id, round_id, vote):
         pass
+
 
 class RedisPersistentStorageService(PersistentStorageService):
     def __init__(self):
@@ -55,7 +55,7 @@ class RedisPersistentStorageService(PersistentStorageService):
         if team_json:
             return models.Team.model_validate_json(team_json)
         return None
-    
+
     async def get_vote(self, player_id, round_id):
         return
 

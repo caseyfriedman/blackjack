@@ -1,4 +1,3 @@
-from redis import asyncio as aioredis
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import src.models as models
@@ -35,30 +34,38 @@ async def getGamestate(gameId: str):
 
 @app.post("/game/", response_model=models.Game)
 async def createGame():
-    new_game = orchestrator.createNewGame()  # TODO replace w GameService
-    return new_game
+    return await orchestrator.createNewGame()
+
 
 @app.post("/game/{gameId}/deal/", response_model=models.Game)
-async def dealGame(gameId:str):
+async def dealGame(gameId: str):
     # Functino to "deal out cards"\
     # Go get the decks, shuffle the cards, assign cards to each hand
     # Update gamestate to include all of the "hands"
     # Change State to "Voting" for player 1
-    #  
+    #
     return orchestrator.createAndStartANewRound(gameId)
+
 
 class VoteBody(BaseModel):
     vote: models.Vote
 
-@app.post("/game/{gameId}/team/{teamId}/player/{playerId}/vote/", response_model=models.Game)
-async def vote(gameId:str, teamid:str, playerId:str, requestBody: VoteBody):
+
+@app.post(
+    "/game/{gameId}/team/{teamId}/player/{playerId}/vote/", response_model=models.Game
+)
+async def vote(gameId: str, teamid: str, playerId: str, requestBody: VoteBody):
     return orchestrator.handleVote(requestBody.vote, gameId, teamid, playerId)
 
-@app.post("/game/{gameId}/team/{teamId}/player/{playerId}/join/", response_model=models.Game)
+
+@app.post(
+    "/game/{gameId}/team/{teamId}/player/{playerId}/join/", response_model=models.Game
+)
 async def joinTeam(gameId, teamId, playerId):
     # See if team exists, if it does, allow the user to join
     #  if not, create team and add player to team
     return orchestrator.handleTeamRequest(gameId, teamId, playerId)
+
 
 @app.on_event("startup")
 async def populate_cache():
