@@ -69,6 +69,11 @@ async def dealGame(gameId: str):
 class VoteBody(BaseModel):
     vote: models.Vote
 
+@app.post(
+    "/game/{gameId}/restart/", response_model=models.Game
+)
+async def restart(gameId: str):
+    return await app.state.orchestrator.restartGame(gameId)
 
 @app.post("/game/{gameId}/team/{teamId}/player/{playerId}/vote/")
 async def vote(gameId: str, teamId: str, playerId: str, requestBody: VoteBody):
@@ -79,4 +84,5 @@ async def vote(gameId: str, teamId: str, playerId: str, requestBody: VoteBody):
 async def joinTeam(gameId, teamId, playerId):
     # See if team exists, if it does, allow the user to join
     #  if not, create team and add player to team
+    print("Joined TEam")
     await app.state.teamService.handleTeamRequest(gameId, teamId, playerId)
