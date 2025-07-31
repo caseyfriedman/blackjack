@@ -3,7 +3,7 @@
 ## Summary:
 The Hackathon project is an opportunity for you to meet and collaborate with folks at the company, as well as a chance for you to show off your skills and potentially even teach something or learn something new on a fun project.
 
-**Today's project**: As a group, build a game of collaborative Blackjack. Each "seat" at the table plays against the Dealer.  Each seat is represent the collective votes of a team. For each hand of blackjack: Each player on a team votes on whether to "hit" or "stand" to determine the next action. If the players on a team don't agree, the game will decide how to proceed. Teams start with some money, and lose when they run out. Defining "agreement" and the exact role of the game in taking action when teams disagree is up to the group.
+**Today's project**: As a group, build a game of collaborative Blackjack. Each "seat" at the table plays against the Dealer.  Each seat represents the collective votes of a team. For each hand of blackjack: Each player on a team votes on whether to "hit" or "stand" to determine the next action. If the players on a team don't agree, the game will decide how to proceed. Teams start with some money, and lose when they run out. Defining "agreement" and the exact role of the game in taking action when teams disagree is up to the group.
 
 Listed below are a set of REST APIs to flesh out that should support the workflow, to get the group started.
 
