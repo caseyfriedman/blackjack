@@ -52,7 +52,6 @@ class OrchestrateService:
     def checkVotes(self, game_id, round_id, team_id):
         return self.voteService.calculateVote()
 
-    
 
     def handleVoteAndNext(self, vote: Vote, game_id, round_id, team_id, game: Game):
         if vote == Vote.HIT:
@@ -132,8 +131,7 @@ class OrchestrateService:
 
 
 
-    async def getTeamById(self, game_id, team_id) -> Optional[Team]:
-        gameState = await self.getGameState(game_id)
+    async def getTeamById(self, gameState:Game, team_id) -> Optional[Team]:
         for team in gameState.teams:
             if team.id == team_id:
                 return team
@@ -143,7 +141,10 @@ class OrchestrateService:
         gameState = await self.getGameState(game_id)
         round = self.getCurrentRound(gameState)
         await self.voteService.castVote(game_id, round.id, player_id, team_id, vote)
-        team = await self.getTeamById(game_id, team_id)
+        team = await self.getTeamById(gameState, team_id)
         vote = await self.calculateTotalVote(game_id, round.id, team)
+        team.current_votes[player_id] = vote
         if vote:
             self.handleVoteAndNext(vote, game_id, round.id, team_id, gameState)
+
+        self.setGameState(gameState)
