@@ -23,11 +23,14 @@ class PersistentStorageService(ABC):
         pass
 
     @abstractmethod
-    def get_vote(self, player_id: str) -> Optional:
+    def get_vote(self, game_id, round_id, team_id, player_id: str) -> Optional:
         pass
 
     @abstractmethod
-    def save_vote(self, player_id, round_id, vote):
+    def save_vote(self, game_id, round_id, team_id, player_id, vote):
+        pass
+    
+    def clear_votes(self, game_id, round_id):
         pass
 
 class RedisPersistentStorageService(PersistentStorageService):
@@ -56,8 +59,21 @@ class RedisPersistentStorageService(PersistentStorageService):
             return models.Team.model_validate_json(team_json)
         return None
     
-    async def get_vote(self, player_id, round_id):
-        return
+    async def get_vote(self, game_id, round_id, team_id, player_id):
+        vote_json = await self.redis.get(f"vote:{game_id}:{round_id}:{team_id}:{player_id}")
+        if vote_json:
+            return models.Team.model_validate_json(vote_json)
+        return None
 
-    async def save_vote(self, player_id, round_id, vote):
-        pass
+    async def save_vote(self, game_id, round_id, team_id, player_id, vote: models.Vote):
+        key = f"vote:{game_id}:{round_id}:{team_id}:{player_id}"
+        await self.redis.set(key, vote.model_dump_json())
+
+    async def clear_votes(self, game_id, round_id):
+        key = f"vote:{game_id}:{round_id}:*"
+        for key in self.redis.scan_iter(key):
+            self.redis.delete(key)
+
+    async def get_votes(self, game_id, round_id, team_id):
+        key = f"vote:{game_id}:{round_id}:{team_id}*"
+        return list(self.redis.scan_iter(key))

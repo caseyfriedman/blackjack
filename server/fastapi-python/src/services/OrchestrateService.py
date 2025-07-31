@@ -1,5 +1,6 @@
+from typing import Optional
 from src.services.VoteService import VoteService
-from src.models import Game, GameStatus, Hand, Round, Vote
+from src.models import Game, GameStatus, Hand, Round, Team, Vote
 from src.services.GameService import GameService
 from src.services.PersistentStorageService import PersistentStorageService
 from src.services.TeamService import TeamService
@@ -13,10 +14,27 @@ class OrchestrateService:
         self.storageService = storageService
         self.teamService = teamService
 
+    def calculateTotalVote(self, game_id, round_id, team:Team) -> Optional[Vote]:
+        votes = self.voteService.getVotes(game_id, round_id, team.id)
+        votemap = {}
+        if (len(votes) < team.players):
+            return None
+        else:
+            for vote in votes:
+                votemap[vote] = votemap.get(vote, 0) + 1
+
+            if votemap.get(Vote.HIT) == votemap.get(Vote.STAND):
+                return Vote.HIT
+            else:
+                if votemap.get(Vote.HIT) < votemap.get(Vote.STAND):
+                    return Vote.STAND
+                else:
+                    return Vote.HIT
+                
 
   
     def createAndStartANewRound(self, game_id: Game):
-        game = self.getGameState()
+        game = self.getGameState(game_id)
         self.createNewRound(game)
         self.commenceGame(game)
         return game
@@ -34,6 +52,7 @@ class OrchestrateService:
     def handleVoteAndNext(self, vote: Vote, game_id, round_id, team_id):
         if vote == Vote.HIT:
             self.gameService.dealAdditionalCard(game_id, round_id, team_id)
+            self.voteService.clearVotes()
         elif vote == Vote.STAND:
             self.advanceToNewTeam(game_id)
 
@@ -42,7 +61,7 @@ class OrchestrateService:
         gameState.status = GameStatus.IN_PROGRESS
         self.gameService.onNewRound(gameState.id) #This function saves teh game state. We might want to be more mindful of where we are saving the game state
 
-
+        
     def createNewRound(self, gameid, game: Game) -> str:
 
         round_id = f"round{len(game.rounds) + 1}"
@@ -78,20 +97,32 @@ class OrchestrateService:
 
         await self.storageService.save_game(gameState)
 
-        
+    def getCurrentRound(self, game: Game) -> Round:
+        return game.rounds[-1]
             
 
     def playDealer(self, game: Game):
-        ...
-
-    
+        pass
 
     def handleTeamRequest(self, game_id, team_id, player_id):
         self.teamService.handleTeamRequest(game_id, team_id, player_id)
 
-   
-    def handleVote(self, game_id, Vote:Vote):
-        self.voteService.castVote(Vote)
-        if self.voteService.allVotesCast():
-            self.advanceToNextTeam(gameid,)
-            #go to next round
+
+    def getTeamById(self, game_id, team_id) -> Optional[Team]:
+        gameState = self.getGameState(game_id)
+        for team in gameState.teams():
+            if team.id == team_id:
+                return team
+        return None
+
+
+    def handleVote(self, game_id, team_id, player_id, vote:Vote):
+        gameState = self.getGameState(game_id)
+        round = self.getCurrentRound(gameState)
+        self.voteService.castVote(game_id, round.id, team_id, player_id, vote)
+        team = self.getTeamById(game_id, team_id)
+        vote = self.calculateTotalVote(game_id, round.id, team_id, team)
+        if vote:
+            self.handleVoteAndNext(vote)
+
+
