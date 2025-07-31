@@ -1,6 +1,5 @@
-from VoteService import VoteService
-from models import Game
-
+from src.services.VoteService import VoteService
+from src.models import Game, Vote
 
 class OrchestrateService:
 

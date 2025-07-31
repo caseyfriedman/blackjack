@@ -4,11 +4,15 @@ from pydantic import BaseModel
 import src.models as models
 from src.services.PersistentStorageService import RedisPersistentStorageService
 
-from services.OrchestrateService import OrchestrateService
+from src.services.OrchestrateService import OrchestrateService
+
+from src.services.VoteService import VoteService
 
 app = FastAPI(title="Python FastAPI Hackathon")
 storage = RedisPersistentStorageService()
-orchestrator = OrchestrateService()
+
+voteService = VoteService(storage)
+orchestrator = OrchestrateService(voteService)
 
 
 @app.get("/health/")

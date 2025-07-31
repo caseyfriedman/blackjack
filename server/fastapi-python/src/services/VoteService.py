@@ -1,6 +1,6 @@
-from PersistentStorageService import PersistentStorageService
+from src.services.PersistentStorageService import PersistentStorageService
 
-from models import Vote
+from src.models import Vote
 
 
 class VoteService:
@@ -14,3 +14,6 @@ class VoteService:
     def castVote(self, vote: Vote, gameId: str, playerId: str):
         self.persistentStorage.save(vote)
         
+
+    def handleVote(self):
+        pass
