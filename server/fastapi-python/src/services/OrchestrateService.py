@@ -105,6 +105,7 @@ class OrchestrateService:
 
         if currentRound.team_turn_idx == len(gameState.teams):
             self.playDealer(gameState)
+            gameState.status = GameStatus.COMPLETED
         else:
             currentRound.team_turn_idx += 1
 
@@ -117,11 +118,11 @@ class OrchestrateService:
         currentRound = self.getCurrentRound(game)
         dealerHand = currentRound.dealer_hand
         handValue = self.gameService.getHandValue(dealerHand)
-        if handValue >= 17:
-            return
+        while handValue < 17:
+            self.gameService.dealDealer(game, dealerHand)
         else:
-            self.gameService.dealAdditionalCard(game.id, currentRound.id, -1)
-            #Stand
+            return
+
 
 
     async def getTeamById(self, game_id, team_id) -> Optional[Team]:
