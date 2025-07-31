@@ -147,4 +147,4 @@ class OrchestrateService:
         if vote:
             self.handleVoteAndNext(vote, game_id, round.id, team_id, gameState)
 
-        self.setGameState(gameState)
+        await self.setGameState(gameState)
