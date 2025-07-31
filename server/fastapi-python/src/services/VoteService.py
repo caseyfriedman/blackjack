@@ -17,6 +17,6 @@ class VoteService:
         return self.persistentStorage.get_vote(game_id, round_id, team_id)
 
     def removeVotes(self, game_id, round_id):
-        return self.persistentStorage.clearVotes(game_id, round_id)
+        return self.persistentStorage.clear_votes(game_id, round_id)
 
 
