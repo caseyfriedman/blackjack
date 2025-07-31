@@ -1,5 +1,5 @@
 from abc import ABC
-from PersistentStorageService import PersistentStorageService
+from src.services.PersistentStorageService import PersistentStorageService
 import src.models as models
 
 class TeamService:

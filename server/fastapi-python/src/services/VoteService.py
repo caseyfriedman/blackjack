@@ -15,6 +15,8 @@ class VoteService:
         self.persistentStorage.save(vote)
         
     def calculateVote(self, round_id, team_id) -> Optional[Vote]:
+        if self.persistentStorage:
+            pass
         #if everyone has voted, return Vote, otherwise return None
         return
 
