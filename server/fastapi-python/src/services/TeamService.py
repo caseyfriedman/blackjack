@@ -1,20 +1,16 @@
-from abc import ABC
 from src.services.PersistentStorageService import PersistentStorageService
 import src.models as models
 
+
 class TeamService:
-
-
     def __init__(self, storageService: PersistentStorageService):
         self.storage = storageService
-
 
     async def handleTeamRequest(self, gameid, teamid, userid):
         if not await self.teamExists(gameid, teamid):
             await self.createTeam(gameid, teamid)
         await self.addToTeam(gameid, teamid, userid)
 
-    
     async def createTeam(self, gameid, teamid) -> str:
         new_team = models.Team(id=teamid, game_id=gameid)
         game = await self.storage.get_game(gameid)
@@ -35,20 +31,19 @@ class TeamService:
         if not game:
             raise Exception(f"Game {gameid} does not exist")
         if game.status != models.GameStatus.CREATED:
-            raise Exception(f"Cannot add player to team {teamid} in game {gameid} that is not in CREATED state")
+            raise Exception(
+                f"Cannot add player to team {teamid} in game {gameid} that is not in CREATED state"
+            )
         if player_name in [player.name for player in team.players]:
             raise Exception(f"Player {player_name} already exists in team {teamid}")
 
-        team.players.append(models.Player(name=player_name))
+        new_player = models.Player(name=player_name)
+        team.players.append(new_player)
+        game_team = next(team for team in game.teams if team.id == teamid)
+        game_team.players.append(new_player)
         await self.storage.save_team(team)
+        await self.storage.save_game(game)
 
-    async def teamExists(self, gameid, teamid) -> bool:
-        print("Checkign if team exists")
+    async def teamExists(self, gameid: str, teamid: str) -> bool:
         team = await self.storage.get_team(teamid)
-        print(team)
-        if team and team.game_id == gameid:
-            return True
-        print("Team does not exiwsts")
-        return False
-
-
+        return team and team.game_id == gameid
