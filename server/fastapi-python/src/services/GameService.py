@@ -3,28 +3,33 @@ import src.models as models
 import random
 import uuid
 
+
 class GameService:
-
-
     def __init__(self, storage_service: PersistentStorageService):
         self.storage = storage_service
 
-
-    def initializeDeck(self, game_id: str, number_of_decks: int = 1) -> models.Game:
-        game = self.storage.get_game(game_id)
+    async def initializeDeck(
+        self, game_id: str, number_of_decks: int = 1
+    ) -> models.Game:
+        game = await self.storage.get_game(game_id)
         if not game:
             raise Exception(f"Game with ID {game_id} does not exist.")
         if game.deck:
             raise Exception(f"Deck for game {game_id} is already initialized.")
         for _ in range(number_of_decks):
-            game.deck.extend([models.Card(suite=suite, value=value) for suite in models.CardSuite for value in models.CardValue])
+            game.deck.extend(
+                [
+                    models.Card(suite=suite, value=value)
+                    for suite in models.CardSuite
+                    for value in models.CardValue
+                ]
+            )
         random.shuffle(game.deck)
-        self.storage.save_game(game)
+        await self.storage.save_game(game)
         return game
 
-
-    def onNewRound(self, gameId: str, roundId: str) -> models.Game:
-        game = self.storage.get_game(gameId)
+    async def onNewRound(self, gameId: str, roundId: str) -> models.Game:
+        game = await self.storage.get_game(gameId)
         if not game:
             raise Exception(f"Game with ID {gameId} does not exist.")
         round = next((r for r in game.rounds if r.id == roundId), None)
@@ -40,7 +45,7 @@ class GameService:
         dealer_hand.cards = [game.deck.pop() for _ in range(2)]
         round.dealer_hand = dealer_hand
 
-        self.storage.save_game(game)
+        await self.storage.save_game(game)
         return game
 
     def dealAdditionalCard(self, gameId: str, roundId: str, teamId: str) -> models.Game:
@@ -52,8 +57,9 @@ class GameService:
             raise Exception(f"Round with ID {roundId} does not exist in game {gameId}.")
         hand = round.team_hands.get(teamId)
         if not hand:
-            raise Exception(f"Team with ID {teamId} does not have a hand in round {roundId}.")
+            raise Exception(
+                f"Team with ID {teamId} does not have a hand in round {roundId}."
+            )
         hand.cards.append(game.deck.pop())
         self.storage.save_game(game)
         return game
-
