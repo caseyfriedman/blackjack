@@ -81,4 +81,4 @@ async def vote(gameId: str, teamid: str, playerId: str, requestBody: VoteBody):
 async def joinTeam(gameId, teamId, playerId):
     # See if team exists, if it does, allow the user to join
     #  if not, create team and add player to team
-    await app.state.orchestrator.handleTeamRequest(gameId, teamId, playerId)
+    await app.state.teamService.handleTeamRequest(gameId, teamId, playerId)
