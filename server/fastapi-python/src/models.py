@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 from enum import Enum
+import random
 
 class GameStatus(str, Enum):
     CREATED = "CREATED"
@@ -40,8 +41,6 @@ class Card(BaseModel):
     suite: CardSuite
     value: CardValue
 
-class Deck(BaseModel):
-    cards: list[Card]
 
 class Hand(BaseModel):
     id: str
@@ -61,5 +60,11 @@ class Round(BaseModel):
 class Game(BaseModel):
     id: str
     team_ids: list[str] = []
-    deck: Deck
+    deck: list[Card] = []
     rounds: list[Round] = []
+    status: GameStatus = GameStatus.CREATED
+
+    def init_game(self, num_decks=1):
+        for _ in range(num_decks):
+            self.deck.extend([Card(suite=suite, value=value) for suite in CardSuite for value in CardValue])
+        random.shuffle(self.deck)
