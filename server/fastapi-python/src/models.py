@@ -34,9 +34,7 @@ class CardValue(str, Enum):
     ACE = "A"
 
 class Player(BaseModel):
-    id: str
     name: str
-    team_id: str
 
 class Card(BaseModel):
     suite: CardSuite
@@ -49,6 +47,7 @@ class Hand(BaseModel):
 
 class Team(BaseModel):
     id: str
+    game_id: str
     players: list[Player] = []
     current_votes: dict[str, Vote] = {}
 
@@ -78,17 +77,19 @@ DUMMY_GAME = Game(
     teams=[
         Team(
             id="team1",
+            game_id="dummygame",
             players=[
-                Player(id="player1", name="Alice", team_id="team1"),
-                Player(id="player2", name="Bob", team_id="team1")
+                Player(name="Alice"),
+                Player(name="Bob")
             ],
-            current_votes={"player1": Vote.HIT},
+            current_votes={"Alice": Vote.HIT},
         ),
         Team(
             id="team2",
+            game_id="dummygame",
             players=[
-                Player(id="player3", name="Charlie", team_id="team2"),
-                Player(id="player4", name="David", team_id="team2")
+                Player(name="Charlie"),
+                Player(name="David")
             ],
             current_votes={},
         )
