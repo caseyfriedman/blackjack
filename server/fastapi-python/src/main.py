@@ -70,11 +70,9 @@ class VoteBody(BaseModel):
     vote: models.Vote
 
 
-@app.post(
-    "/game/{gameId}/team/{teamId}/player/{playerId}/vote/", response_model=None
-)
-async def vote(gameId: str, teamid: str, playerId: str, requestBody: VoteBody):
-    return await app.state.orchestrator.handleVote(requestBody.vote, gameId, teamid, playerId)
+@app.post("/game/{gameId}/team/{teamId}/player/{playerId}/vote/")
+async def vote(gameId: str, teamId: str, playerId: str, requestBody: VoteBody):
+    return await app.state.orchestrator.handleVote(requestBody.vote, gameId, teamId, playerId)
 
 
 @app.post("/game/{gameId}/team/{teamId}/player/{playerId}/join/")

@@ -22,11 +22,11 @@ class PersistentStorageService(ABC):
         pass
 
     @abstractmethod
-    def get_votes(self, game_id, round_id, team_id) -> Optional:
+    def get_votes(self, game_id, round_id, team_id) -> Optional[list[models.Vote]]:
         pass
 
     @abstractmethod
-    def save_vote(self, game_id, round_id, team_id, player_id, vote):
+    async def save_vote(self, game_id, round_id, team_id, player_id, vote):
         pass
     
     @abstractmethod
@@ -75,6 +75,6 @@ class RedisPersistentStorageService(PersistentStorageService):
         for key in self.redis.scan_iter(key):
             self.redis.delete(key)
 
-    async def get_votes(self, game_id, round_id, team_id):
+    async def get_votes(self, game_id, round_id, team_id) -> list[models.Vote]:
         key = f"vote:{game_id}:{round_id}:{team_id}*"
-        return list(self.redis.scan_iter(key))
+        return [x async for x in self.redis.scan_iter(key)] or []

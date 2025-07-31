@@ -22,7 +22,7 @@ class OrchestrateService:
     async def calculateTotalVote(self, game_id, round_id, team: Team) -> Optional[Vote]:
         votes = await self.voteService.getVotes(game_id, round_id, team.id)
         votemap = {}
-        if len(votes) < team.players:
+        if len(votes) < len(team.players):
             return None
         else:
             for vote in votes:
@@ -108,7 +108,6 @@ class OrchestrateService:
             gameState.status = GameStatus.COMPLETED
         else:
             currentRound.team_turn_idx += 1
-
         await self.storageService.save_game(gameState)
 
     def getCurrentRound(self, game: Game) -> Round:
@@ -136,8 +135,8 @@ class OrchestrateService:
         print(game_id)
         gameState = await self.getGameState(game_id)
         round = self.getCurrentRound(gameState)
-        self.voteService.castVote(game_id, round.id, player_id, team_id, vote)
+        await self.voteService.castVote(game_id, round.id, player_id, team_id, vote)
         team = await self.getTeamById(game_id, team_id)
-        vote = self.calculateTotalVote(game_id, round.id, team)
+        vote = await self.calculateTotalVote(game_id, round.id, team)
         if vote:
             self.handleVoteAndNext(vote, game_id, round.id, team_id, gameState)

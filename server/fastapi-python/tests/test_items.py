@@ -46,10 +46,10 @@ def test_basic():
         assert game_data["status"] == GameStatus.IN_PROGRESS
 
         # vote - everyone stands
-        client.post(f"/game/{game_id}/team/{team1_id}/player/{player_t1_1_id}/vote/", json={"vote": "STAND"})
+        client.post(f"/game/{game_id}/team/{team1_id}/player/{player_t1_1_id}/vote/", json={"vote": "HIT"})
         client.post(f"/game/{game_id}/team/{team1_id}/player/{player_t1_2_id}/vote/", json={"vote": "STAND"})
-        client.post(f"/game/{game_id}/team/{team1_id}/player/{player_t2_1_id}/vote/", json={"vote": "STAND"})
-        client.post(f"/game/{game_id}/team/{team1_id}/player/{player_t2_2_id}/vote/", json={"vote": "STAND"})
+        client.post(f"/game/{game_id}/team/{team2_id}/player/{player_t2_1_id}/vote/", json={"vote": "STAND"})
+        client.post(f"/game/{game_id}/team/{team2_id}/player/{player_t2_2_id}/vote/", json={"vote": "STAND"})
         # now the dealer should have played too
         game_data = client.get(f"/game/{game_id}/").json()
         from pprint import pprint
