@@ -2,10 +2,18 @@ from redis import asyncio as aioredis
 from fastapi import FastAPI
 from pydantic import BaseModel
 import src.models as models
+from services.TeamService import TeamService
 
+from services.OrchestrateService import OrchestrateService
 
 app = FastAPI(title="Python FastAPI Hackathon")
 redis = aioredis.from_url("redis://localhost:6379", decode_responses=True)
+
+teamService= TeamService()
+
+
+orchestrator = OrchestrateService()
+
 
 @app.get("/health/")
 async def health_check():
@@ -41,13 +49,17 @@ async def vote(gameId:str, teamid:str, playerId:str):
     # Update gamestate to include all of the "hands"
     # Change State to "Voting" for player 1
     #  
+
+    ##Check and see if everyone has gone, and can we progress to the dealer's turn
+    
     return {"GameState" : "Voting, Round 1"}
 
-@app.post("/game/{gameId}/team/{teamId}/join/", response_model=models.Game)
-async def joinTeam(gameId, teamId):
+@app.post("/game/{gameId}/team/{teamId}/player/{playerId}/join/", response_model=models.Game)
+async def joinTeam(gameId, teamId, playerId):
     # See if team exists, if it does, allow the user to join
     #  if not, create team and add player to team
-    return {"GameState" : "Voting, Round 1"}
+
+    return teamService.handleTeamRequest(gameId, teamId, playerId)
 
 @app.on_event("startup")
 async def populate_cache():
