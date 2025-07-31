@@ -76,5 +76,5 @@ class RedisPersistentStorageService(PersistentStorageService):
             self.redis.delete(key)
 
     async def get_votes(self, game_id, round_id, team_id):
-        key = f"vote:{game_id}:{round_id}:{team_id}*"
+        key = f"vote:{game_id}:{round_id}:{team_id}:*"
         return list(self.redis.scan_iter(key))
