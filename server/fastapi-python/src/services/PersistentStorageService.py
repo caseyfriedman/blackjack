@@ -22,6 +22,14 @@ class PersistentStorageService(ABC):
     def get_team(self, team_id: str) -> Optional[models.Team]:
         pass
 
+    @abstractmethod
+    def get_vote(self, player_id: str) -> Optional:
+        pass
+
+    @abstractmethod
+    def save_vote(self, player_id, round_id, vote):
+        pass
+
 class RedisPersistentStorageService(PersistentStorageService):
     def __init__(self):
         super().__init__()
@@ -47,3 +55,9 @@ class RedisPersistentStorageService(PersistentStorageService):
         if team_json:
             return models.Team.model_validate_json(team_json)
         return None
+    
+    async def get_vote(self, player_id, round_id):
+        return
+
+    async def save_vote(self, player_id, round_id, vote):
+        pass

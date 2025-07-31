@@ -7,12 +7,15 @@ from src.services.PersistentStorageService import RedisPersistentStorageService
 from src.services.OrchestrateService import OrchestrateService
 
 from src.services.VoteService import VoteService
+from src.services.TeamService import TeamService
+from src.services.GameService import GameService
 
 app = FastAPI(title="Python FastAPI Hackathon")
 storage = RedisPersistentStorageService()
-
+gameService = GameService(storage)
 voteService = VoteService(storage)
-orchestrator = OrchestrateService(voteService)
+teamService = TeamService(storage)
+orchestrator = OrchestrateService(voteService, gameService, storage, teamService)
 
 
 @app.get("/health/")
@@ -32,9 +35,7 @@ async def getGamestate(gameId: str):
 
 @app.post("/game/", response_model=models.Game)
 async def createGame():
-    new_game = models.Game()
-    new_game.init_game()  # TODO replace w GameService
-    await storage.save_game(new_game)
+    new_game = orchestrator.createNewGame()  # TODO replace w GameService
     return new_game
 
 @app.post("/game/{gameId}/deal/", response_model=models.Game)
@@ -44,22 +45,14 @@ async def dealGame(gameId:str):
     # Update gamestate to include all of the "hands"
     # Change State to "Voting" for player 1
     #  
-    orchestrator.deal()
-    return {"GameState" : "Voting, Round 1"}
+    return orchestrator.createAndStartANewRound(gameId)
 
-
+class VoteBody(BaseModel):
+    vote: models.Vote
 
 @app.post("/game/{gameId}/team/{teamId}/player/{playerId}/vote/", response_model=models.Game)
-async def vote(gameId:str, teamid:str, playerId:str):
-    # Functino to "deal out cards"\
-    # Go get the decks, shuffle the cards, assign cards to each hand
-    # Update gamestate to include all of the "hands"
-    # Change State to "Voting" for player 1
-    #  
-
-    ##Check and see if everyone has gone, and can we progress to the dealer's turn
-    orchestrator.handleVote()
-    return {"GameState" : "Voting, Round 1"}
+async def vote(gameId:str, teamid:str, playerId:str, requestBody: VoteBody):
+    return orchestrator.handleVote(requestBody.vote, gameId, teamid, playerId)
 
 @app.post("/game/{gameId}/team/{teamId}/player/{playerId}/join/", response_model=models.Game)
 async def joinTeam(gameId, teamId, playerId):
