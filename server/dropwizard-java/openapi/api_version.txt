@@ -1,3 +1,0 @@
-# Maintain only major.minor version here; the patch version will be updated automatically.
-# This file will be sourced into a bash script, so it should conform to correct bash syntax.
-API_VERSION=0.10
